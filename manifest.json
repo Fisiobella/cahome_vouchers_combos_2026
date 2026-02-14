@@ -1,0 +1,27 @@
+{
+  "name": "CA HOME - Validador Carnaval 2026",
+  "short_name": "CA Validador",
+  "description": "Sistema de validação de ingressos para Carnaval CA Home 2026",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2F4538",
+  "theme_color": "#C9A362",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='100' fill='%232F4538'/%3E%3Ccircle cx='100' cy='100' r='90' fill='white'/%3E%3Ctext x='100' y='130' font-size='80' font-weight='bold' fill='%232F4538' text-anchor='middle' font-family='Arial'%3ECA%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='256' fill='%232F4538'/%3E%3Ccircle cx='256' cy='256' r='230' fill='white'/%3E%3Ctext x='256' y='330' font-size='200' font-weight='bold' fill='%232F4538' text-anchor='middle' font-family='Arial'%3ECA%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "lang": "pt-BR",
+  "dir": "ltr"
+}

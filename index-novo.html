@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Entrega - Carnaval CA Home 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2F4538 0%, #1a2920 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2F4538 0%, #1a2920 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #C9A362;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .scanner-section {
+            background: linear-gradient(135deg, #C9A362 0%, #b08f52 100%);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .scanner-section h2 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        #qr-reader {
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .scanner-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .scanner-controls button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-start {
+            background: #2F4538;
+        }
+
+        .btn-start:hover {
+            background: #1a2920;
+            transform: translateY(-2px);
+        }
+
+        .btn-stop {
+            background: #dc3545;
+        }
+
+        .btn-stop:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-manual {
+            background: #6c757d;
+        }
+
+        .btn-manual:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .scan-result {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .scan-result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scan-result.success {
+            border-left: 5px solid #28a745;
+        }
+
+        .scan-result.error {
+            border-left: 5px solid #dc3545;
+        }
+
+        .scan-result.warning {
+            border-left: 5px solid #ffc107;
+        }
+
+        .scan-result h3 {
+            margin-bottom: 15px;
+            color: #2F4538;
+        }
+
+        .scan-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: left;
+        }
+
+        .scan-info p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .scan-info strong {
+            color: #2F4538;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h3 {
+            color: #2F4538;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-buttons button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm {
+            background: #C9A362;
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background: #b08f52;
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #C9A362;
+        }
+
+        .stat-card h3 {
+            color: #2F4538;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #C9A362;
+        }
+
+        .filters {
+            padding: 20px 30px;
+            background: #fff;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filters input,
+        .filters select,
+        .filters button {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .filters input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filters button {
+            background: #C9A362;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .filters button:hover {
+            background: #b08f52;
+            transform: translateY(-2px);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #2F4538;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .voucher-code {
+            font-weight: bold;
+            color: #2F4538;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-heineken {
+            background: #00A550;
+            color: white;
+        }
+
+        .badge-antartica {
+            background: #0066CC;
+            color: white;
+        }
+
+        .badge-red-label {
+            background: #B8001E;
+            color: white;
+        }
+
+        .badge-cortesia {
+            background: #FFB800;
+            color: #000;
+        }
+
+        .badge-mesa {
+            background: #6C757D;
+            color: white;
+        }
+
+        .status-checkbox {
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            accent-color: #C9A362;
+        }
+
+        .bistro-icon {
+            font-size: 20px;
+        }
+
+        .entregue {
+            background: #d4edda !important;
+        }
+
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #C9A362;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(201,163,98,0.4);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(201,163,98,0.6);
+        }
+
+        .observacao {
+            font-size: 12px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .timestamp {
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .filters, .print-btn, .scanner-section, .scanner-controls {
+                display: none;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        .summary-section {
+            padding: 20px 30px;
+            background: #fff8e7;
+            border-top: 3px solid #C9A362;
+            margin-top: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .summary-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #2F4538;
+        }
+
+        .summary-item h4 {
+            color: #2F4538;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .summary-item p {
+            color: #C9A362;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .camera-select {
+            margin-top: 15px;
+        }
+
+        .camera-select select {
+            padding: 10px 15px;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: #2F4538;
+            cursor: pointer;
+        }
+
+        #scannerStatus {
+            color: white;
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2F4538">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CA Home Controle">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Controle de Entrega - Carnaval 2026</h1>
+            <p>CA Home Festas | Sistema de Gestão de Vouchers e Mesas</p>
+        </div>
+
+        <!-- SEÇÃO DO SCANNER QR CODE -->
+        <div class="scanner-section">
+            <h2>📷 Scanner de QR Code</h2>
+            <div id="qr-reader" style="display: none;"></div>
+            
+            <div class="camera-select" id="cameraSelectDiv" style="display: none;">
+                <select id="cameraSelect"></select>
+            </div>
+
+            <div id="scannerStatus"></div>
+
+            <div class="scanner-controls">
+                <button class="btn-start" onclick="iniciarScanner()">📷 Iniciar Scanner</button>
+                <button class="btn-stop" onclick="pararScanner()" style="display: none;">⏹️ Parar Scanner</button>
+                <button class="btn-manual" onclick="abrirModalManual()">⌨️ Entrada Manual</button>
+            </div>
+
+            <div id="scanResult" class="scan-result"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total de Vouchers</h3>
+                <div class="number" id="totalVouchers">49</div>
+            </div>
+            <div class="stat-card">
+                <h3>Combos</h3>
+                <div class="number" id="totalCombos">36</div>
+            </div>
+            <div class="stat-card">
+                <h3>Mesas</h3>
+                <div class="number" id="totalMesas">13</div>
+            </div>
+            <div class="stat-card">
+                <h3>Bistrôs</h3>
+                <div class="number" id="totalBistros">19</div>
+            </div>
+            <div class="stat-card">
+                <h3>Lugares Reservados</h3>
+                <div class="number" id="totalLugares">85</div>
+            </div>
+            <div class="stat-card">
+                <h3>Entregues</h3>
+                <div class="number" id="totalEntregues">0</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="🔍 Buscar por nome ou código do voucher...">
+            <select id="filterType">
+                <option value="todos">Todos</option>
+                <option value="combos">Apenas Combos</option>
+                <option value="mesas">Apenas Mesas</option>
+                <option value="heineken">Heineken</option>
+                <option value="antartica">Antártica</option>
+                <option value="red-label">Red Label</option>
+                <option value="cortesia">Cortesia</option>
+                <option value="bistro">Com Bistrô</option>
+                <option value="sem-bistro">Sem Bistrô</option>
+            </select>
+            <select id="filterStatus">
+                <option value="todos">Todos Status</option>
+                <option value="pendente">Pendentes</option>
+                <option value="entregue">Entregues</option>
+            </select>
+            <button onclick="limparFiltros()">🔄 Limpar Filtros</button>
+        </div>
+
+        <div class="table-container">
+            <table id="vouchersTable">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Titular</th>
+                        <th>Tipo</th>
+                        <th>Detalhes</th>
+                        <th>Bistrô</th>
+                        <th>Observações</th>
+                        <th style="text-align: center;">Entregue</th>
+                        <th>Data/Hora</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Dados serão carregados via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-section">
+            <h3 style="color: #2F4538; margin-bottom: 15px;">📊 Resumo de Entregas</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>Heineken</h4>
+                    <p id="summaryHeineken">0/13</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Antártica</h4>
+                    <p id="summaryAntartica">0/5</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Red Label</h4>
+                    <p id="summaryRedLabel">0/1</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Cortesia</h4>
+                    <p id="summaryCortesia">0/1</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Mesas Entregues</h4>
+                    <p id="summaryMesas">0/12</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Bistrôs Entregues</h4>
+                    <p id="summaryBistros">0/18</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Entrada Manual -->
+    <div id="manualModal" class="modal">
+        <div class="modal-content">
+            <h3>✍️ Entrada Manual de Voucher</h3>
+            <input type="text" id="manualInput" placeholder="Digite o código do voucher (ex: V001-2026)" />
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="fecharModalManual()">Cancelar</button>
+                <button class="btn-confirm" onclick="processarEntradaManual()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="print-btn" onclick="imprimirControle()">🖨️ Imprimir</button>
+
+    <!-- Biblioteca Html5-QRCode -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <script>
+        const vouchersData = {
+            "V001-2026": { tipo: "Combo Heineken", titular: "Crislaine Coradini", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V002-2026": { tipo: "Combo Heineken", titular: "Federico Camioto Jr", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V003-2026": { tipo: "Combo Heineken", titular: "Rubia Louzada", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V004-2026": { tipo: "Combo Heineken", titular: "Neia Finotti", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V005-2026": { tipo: "Combo Heineken", titular: "Elaine Cristina Paschoal de Souza", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V006-2026": { tipo: "Combo Heineken", titular: "Rejane Puttini", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V007-A-2026": { tipo: "Combo Heineken", titular: "Ana Claudia Barossi", observacao: "Voucher 1 de 3", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V007-B-2026": { tipo: "Combo Heineken", titular: "Ana Claudia Barossi", observacao: "Voucher 2 de 3", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V007-C-2026": { tipo: "Combo Antártica", titular: "Ana Claudia Barossi", observacao: "Voucher 3 de 3", inclui: ["1 Combo Antártica Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V008-2026": { tipo: "Combo Heineken", titular: "Renata Puttini", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V009-2026": { tipo: "Combo Red Label", titular: "Carla Cristina Bueno", inclui: ["1 Combo Red Label Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V010-2026": { tipo: "Combo Cortesia", titular: "Andressa Carla M. Rodrigues (Radia Espaço Livre)", inclui: ["1 Combo Cortesia Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V011-2026": { tipo: "Combo Antártica", titular: "Marcio Ramos", inclui: ["1 Combo Antártica Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V012-A-2026": { tipo: "Combo Heineken", titular: "Fernanda Rizatti Fonseca", observacao: "Voucher 1 de 2", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V012-B-2026": { tipo: "Combo Antártica", titular: "Fernanda Rizatti Fonseca", observacao: "Voucher 2 de 2", inclui: ["1 Combo Antártica Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V013-2026": { tipo: "Combo Heineken", titular: "Ronan Vaz Damas", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V014-2026": { tipo: "Combo Heineken", titular: "Hilario Ruiz", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V015-2026": { tipo: "Combo Heineken", titular: "Paulo de Tarso Ferrantte", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V016-2026": { tipo: "Combo Antártica", titular: "Francisco Nairton Vieira", inclui: ["1 Combo Antártica Premium"], bistro: false, observacao: "SEM BISTRÔ - Esgotado" },
+            "V017-2026": { tipo: "Combo Antártica", titular: "Eduardo Augusto Mamedes", inclui: ["1 Combo Antártica Premium"], bistro: false, observacao: "SEM BISTRÔ - Esgotado" },
+            "V018-2026": { tipo: "Combo Heineken", titular: "Lisandra Precioso", inclui: ["1 Combo Heineken Premium", "1 Bistrô + 3 Cadeiras"], bistro: true },
+            "V019-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V020-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V021-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V022-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V023-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V024-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V025-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V026-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V027-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V028-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V029-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V030-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V031-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V032-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "V033-2026": { tipo: "Convite Cortesia", titular: "Entrada Carnaval 2026", inclui: ["Entrada para o Carnaval CA Home 2026"], bistro: false, observacao: "Cortesia - Apenas Entrada" },
+            "M001-2026": { tipo: "Mesas 5 e 6", titular: "João Nelson Vieira Marcondes", lugares: 8, mesas: ["Mesa 5 - 4 lugares", "Mesa 6 - 4 lugares"] },
+            "M002-2026": { tipo: "Mesas 7 e 8", titular: "Paulo Furlanetto", lugares: 8, mesas: ["Mesa 7 - 4 lugares", "Mesa 8 - 4 lugares"] },
+            "M003-2026": { tipo: "Mesas 3 e 4", titular: "Carlos Roberto Contin", lugares: 8, mesas: ["Mesa 3 - 4 lugares", "Mesa 4 - 4 lugares"] },
+            "M004-2026": { tipo: "Mesas 9 e 10", titular: "Luiz Alberto Zacarelli", lugares: 8, mesas: ["Mesa 9 - 4 lugares", "Mesa 10 - 4 lugares"] },
+            "M006-2026": { tipo: "Mesa 2", titular: "Emílio Morais", lugares: 4, mesas: ["Mesa 2 - 4 lugares"] },
+            "M007-2026": { tipo: "Mesa 13", titular: "Luiz Gustavo Cândido Travagem", lugares: 8, mesas: ["Mesa 13 - 8 lugares"] },
+            "M008-2026": { tipo: "Mesa 15", titular: "Arthur Vaz", lugares: 10, mesas: ["Mesa 15 - 10 lugares"] },
+            "M009-2026": { tipo: "Mesa 16", titular: "Tatiane Bioggioni", lugares: 10, mesas: ["Mesa 16 - 10 lugares"] },
+            "M010-2026": { tipo: "Mesa 1", titular: "Cristina Junqueira", lugares: 4, mesas: ["Mesa 1 - 4 lugares"] },
+            "M011-2026": { tipo: "Mesa 17", titular: "Paulo de Tarso Ferrantte", lugares: 4, mesas: ["Mesa 17 - 4 lugares"] },
+            "M012-2026": { tipo: "Mesa 11", titular: "Rodrigo Spegiorin Bijotti", lugares: 8, mesas: ["Mesa 11 - 8 lugares"] },
+            "M013-2026": { tipo: "Mesa 19", titular: "Cecília Junqueira", lugares: 5, mesas: ["Mesa 19 - 5 lugares"] }
+        };
+
+        let statusEntregas = {};
+        let html5QrCode = null;
+        let scannerAtivo = false;
+
+        // ============ SCANNER QR CODE ============
+        async function iniciarScanner() {
+            try {
+                const qrReaderDiv = document.getElementById('qr-reader');
+                qrReaderDiv.style.display = 'block';
+                
+                document.querySelector('.btn-start').style.display = 'none';
+                document.querySelector('.btn-stop').style.display = 'inline-block';
+                
+                document.getElementById('scannerStatus').textContent = '🔄 Iniciando câmera...';
+
+                html5QrCode = new Html5Qrcode("qr-reader");
+
+                const cameras = await Html5Qrcode.getCameras();
+                
+                if (cameras && cameras.length > 0) {
+                    // Preferir câmera traseira
+                    let cameraId = cameras[0].id;
+                    for (let camera of cameras) {
+                        if (camera.label.toLowerCase().includes('back') || 
+                            camera.label.toLowerCase().includes('traseira') ||
+                            camera.label.toLowerCase().includes('rear')) {
+                            cameraId = camera.id;
+                            break;
+                        }
+                    }
+
+                    // Mostrar seletor de câmera se houver múltiplas
+                    if (cameras.length > 1) {
+                        mostrarSeletorCamera(cameras);
+                    }
+
+                    await html5QrCode.start(
+                        cameraId,
+                        {
+                            fps: 10,
+                            qrbox: { width: 250, height: 250 }
+                        },
+                        onScanSuccess,
+                        onScanError
+                    );
+
+                    scannerAtivo = true;
+                    document.getElementById('scannerStatus').textContent = '✅ Scanner ativo - Aponte para o QR Code';
+                } else {
+                    throw new Error('Nenhuma câmera encontrada');
+                }
+
+            } catch (err) {
+                console.error('Erro ao iniciar scanner:', err);
+                document.getElementById('scannerStatus').textContent = '❌ Erro ao acessar câmera';
+                mostrarResultado('error', 'Erro ao Acessar Câmera', 
+                    'Não foi possível acessar a câmera. Verifique as permissões do navegador.');
+                document.querySelector('.btn-start').style.display = 'inline-block';
+                document.querySelector('.btn-stop').style.display = 'none';
+            }
+        }
+
+        function mostrarSeletorCamera(cameras) {
+            const select = document.getElementById('cameraSelect');
+            const div = document.getElementById('cameraSelectDiv');
+            
+            select.innerHTML = '';
+            cameras.forEach((camera, index) => {
+                const option = document.createElement('option');
+                option.value = camera.id;
+                option.text = camera.label || `Câmera ${index + 1}`;
+                select.appendChild(option);
+            });
+
+            select.onchange = async () => {
+                if (html5QrCode && scannerAtivo) {
+                    await html5QrCode.stop();
+                    await html5QrCode.start(
+                        select.value,
+                        { fps: 10, qrbox: { width: 250, height: 250 } },
+                        onScanSuccess,
+                        onScanError
+                    );
+                }
+            };
+
+            div.style.display = 'block';
+        }
+
+        async function pararScanner() {
+            if (html5QrCode && scannerAtivo) {
+                try {
+                    await html5QrCode.stop();
+                    document.getElementById('qr-reader').style.display = 'none';
+                    document.getElementById('cameraSelectDiv').style.display = 'none';
+                    scannerAtivo = false;
+                    
+                    document.querySelector('.btn-start').style.display = 'inline-block';
+                    document.querySelector('.btn-stop').style.display = 'none';
+                    document.getElementById('scannerStatus').textContent = '';
+                } catch (err) {
+                    console.error('Erro ao parar scanner:', err);
+                }
+            }
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // Extrair código do voucher da URL
+            let voucherCode = null;
+            
+            if (decodedText.includes('?id=')) {
+                voucherCode = decodedText.split('?id=')[1];
+            } else if (decodedText.includes('/')) {
+                voucherCode = decodedText.split('/').pop();
+            } else {
+                voucherCode = decodedText;
+            }
+
+            console.log('QR Code detectado:', voucherCode);
+            processarVoucher(voucherCode);
+        }
+
+        function onScanError(errorMessage) {
+            // Silenciar erros de leitura contínua
+            // console.log('Erro scan:', errorMessage);
+        }
+
+        function processarVoucher(codigo) {
+            const voucher = vouchersData[codigo];
+
+            if (!voucher) {
+                mostrarResultado('error', 'Voucher Não Encontrado', 
+                    `O código "${codigo}" não está na lista de vouchers válidos.`);
+                return;
+            }
+
+            if (statusEntregas[codigo]) {
+                const timestamp = statusEntregas[codigo];
+                mostrarResultado('warning', 'Voucher Já Entregue', 
+                    `Este voucher já foi entregue anteriormente em ${timestamp}.`,
+                    voucher);
+                return;
+            }
+
+            // Marcar como entregue
+            marcarComoEntregue(codigo);
+            mostrarResultado('success', 'Voucher Validado com Sucesso! ✅', 
+                `O voucher foi registrado como entregue.`, voucher);
+        }
+
+        function marcarComoEntregue(codigo) {
+            const now = new Date();
+            const timestamp = now.toLocaleString('pt-BR');
+            statusEntregas[codigo] = timestamp;
+            salvarStatus();
+            renderTable(getFilteredData());
+
+            // Scroll suave até a tabela
+            setTimeout(() => {
+                const row = Array.from(document.querySelectorAll('.voucher-code'))
+                    .find(el => el.textContent === codigo);
+                if (row) {
+                    row.closest('tr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 500);
+        }
+
+        function mostrarResultado(tipo, titulo, mensagem, voucher = null) {
+            const resultDiv = document.getElementById('scanResult');
+            resultDiv.className = `scan-result show ${tipo}`;
+
+            let infoHtml = '';
+            if (voucher) {
+                const detalhes = voucher.inclui ? voucher.inclui.join('<br>') : voucher.mesas.join('<br>');
+                infoHtml = `
+                    <div class="scan-info">
+                        <p><strong>Titular:</strong> ${voucher.titular}</p>
+                        <p><strong>Tipo:</strong> ${voucher.tipo}</p>
+                        <p><strong>Inclui:</strong><br>${detalhes}</p>
+                        ${voucher.observacao ? `<p><strong>Obs:</strong> ${voucher.observacao}</p>` : ''}
+                    </div>
+                `;
+            }
+
+            resultDiv.innerHTML = `
+                <h3>${titulo}</h3>
+                <p>${mensagem}</p>
+                ${infoHtml}
+            `;
+
+            // Auto-esconder após 5 segundos
+            setTimeout(() => {
+                resultDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        // ============ ENTRADA MANUAL ============
+        function abrirModalManual() {
+            document.getElementById('manualModal').style.display = 'block';
+            document.getElementById('manualInput').value = '';
+            document.getElementById('manualInput').focus();
+        }
+
+        function fecharModalManual() {
+            document.getElementById('manualModal').style.display = 'none';
+        }
+
+        function processarEntradaManual() {
+            const input = document.getElementById('manualInput').value.trim().toUpperCase();
+            
+            if (!input) {
+                alert('Por favor, digite um código de voucher.');
+                return;
+            }
+
+            fecharModalManual();
+            processarVoucher(input);
+        }
+
+        // Enter para confirmar no modal
+        document.getElementById('manualInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                processarEntradaManual();
+            }
+        });
+
+        // Fechar modal clicando fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('manualModal');
+            if (event.target == modal) {
+                fecharModalManual();
+            }
+        }
+
+        // ============ TABELA E CONTROLES ============
+        function getBadgeClass(tipo) {
+            if (tipo.includes('Heineken')) return 'badge-heineken';
+            if (tipo.includes('Antártica')) return 'badge-antartica';
+            if (tipo.includes('Red Label')) return 'badge-red-label';
+            if (tipo.includes('Cortesia')) return 'badge-cortesia';
+            if (tipo.includes('Mesa')) return 'badge-mesa';
+            return '';
+        }
+
+        function renderTable(filteredData = null) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            const data = filteredData || vouchersData;
+
+            Object.keys(data).forEach(codigo => {
+                const voucher = data[codigo];
+                const row = document.createElement('tr');
+                if (statusEntregas[codigo]) {
+                    row.classList.add('entregue');
+                }
+
+                const detalhes = voucher.inclui ? voucher.inclui.join('<br>') : voucher.mesas.join('<br>');
+                const bistroIcon = voucher.bistro === true ? '✅' : voucher.bistro === false ? '❌' : '➖';
+                const observacao = voucher.observacao || '';
+                const timestamp = statusEntregas[codigo] || '';
+
+                row.innerHTML = `
+                    <td><span class="voucher-code">${codigo}</span></td>
+                    <td>${voucher.titular}</td>
+                    <td><span class="badge ${getBadgeClass(voucher.tipo)}">${voucher.tipo}</span></td>
+                    <td style="font-size: 13px;">${detalhes}</td>
+                    <td class="bistro-icon" style="text-align: center;">${bistroIcon}</td>
+                    <td><span class="observacao">${observacao}</span></td>
+                    <td style="text-align: center;">
+                        <input type="checkbox" class="status-checkbox" 
+                               onchange="toggleStatus('${codigo}')" 
+                               ${statusEntregas[codigo] ? 'checked' : ''}>
+                    </td>
+                    <td><span class="timestamp">${timestamp}</span></td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            atualizarResumo();
+        }
+
+        function toggleStatus(codigo) {
+            if (statusEntregas[codigo]) {
+                if (confirm('Deseja remover a marcação de entrega deste voucher?')) {
+                    delete statusEntregas[codigo];
+                }
+            } else {
+                marcarComoEntregue(codigo);
+            }
+            salvarStatus();
+            renderTable(getFilteredData());
+        }
+
+        function salvarStatus() {
+            localStorage.setItem('statusEntregas', JSON.stringify(statusEntregas));
+        }
+
+        function carregarStatus() {
+            const saved = localStorage.getItem('statusEntregas');
+            if (saved) {
+                statusEntregas = JSON.parse(saved);
+            }
+        }
+
+        function atualizarResumo() {
+            const totalEntregues = Object.values(statusEntregas).filter(v => v).length;
+            document.getElementById('totalEntregues').textContent = totalEntregues;
+
+            // Heineken
+            const heinekenTotal = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Heineken')).length;
+            const heinekenEntregues = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Heineken') && statusEntregas[k]).length;
+            document.getElementById('summaryHeineken').textContent = `${heinekenEntregues}/${heinekenTotal}`;
+
+            // Antártica
+            const antarticaTotal = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Antártica')).length;
+            const antarticaEntregues = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Antártica') && statusEntregas[k]).length;
+            document.getElementById('summaryAntartica').textContent = `${antarticaEntregues}/${antarticaTotal}`;
+
+            // Red Label
+            const redLabelTotal = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Red Label')).length;
+            const redLabelEntregues = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Red Label') && statusEntregas[k]).length;
+            document.getElementById('summaryRedLabel').textContent = `${redLabelEntregues}/${redLabelTotal}`;
+
+            // Cortesia
+            const cortesiaTotal = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Cortesia')).length;
+            const cortesiaEntregues = Object.keys(vouchersData).filter(k => vouchersData[k].tipo?.includes('Cortesia') && statusEntregas[k]).length;
+            document.getElementById('summaryCortesia').textContent = `${cortesiaEntregues}/${cortesiaTotal}`;
+
+            // Mesas
+            const mesasTotal = Object.keys(vouchersData).filter(k => k.startsWith('M')).length;
+            const mesasEntregues = Object.keys(vouchersData).filter(k => k.startsWith('M') && statusEntregas[k]).length;
+            document.getElementById('summaryMesas').textContent = `${mesasEntregues}/${mesasTotal}`;
+
+            // Bistrôs
+            const bistrosTotal = Object.keys(vouchersData).filter(k => vouchersData[k].bistro === true).length;
+            const bistrosEntregues = Object.keys(vouchersData).filter(k => vouchersData[k].bistro === true && statusEntregas[k]).length;
+            document.getElementById('summaryBistros').textContent = `${bistrosEntregues}/${bistrosTotal}`;
+        }
+
+        function getFilteredData() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            const filterStatus = document.getElementById('filterStatus').value;
+
+            let filtered = { ...vouchersData };
+
+            if (searchTerm) {
+                filtered = Object.fromEntries(
+                    Object.entries(filtered).filter(([codigo, voucher]) => 
+                        codigo.toLowerCase().includes(searchTerm) || 
+                        voucher.titular.toLowerCase().includes(searchTerm)
+                    )
+                );
+            }
+
+            if (filterType !== 'todos') {
+                filtered = Object.fromEntries(
+                    Object.entries(filtered).filter(([codigo, voucher]) => {
+                        if (filterType === 'combos') return codigo.startsWith('V');
+                        if (filterType === 'mesas') return codigo.startsWith('M');
+                        if (filterType === 'heineken') return voucher.tipo?.includes('Heineken');
+                        if (filterType === 'antartica') return voucher.tipo?.includes('Antártica');
+                        if (filterType === 'red-label') return voucher.tipo?.includes('Red Label');
+                        if (filterType === 'cortesia') return voucher.tipo?.includes('Cortesia');
+                        if (filterType === 'bistro') return voucher.bistro === true;
+                        if (filterType === 'sem-bistro') return voucher.bistro === false;
+                        return true;
+                    })
+                );
+            }
+
+            if (filterStatus !== 'todos') {
+                filtered = Object.fromEntries(
+                    Object.entries(filtered).filter(([codigo]) => {
+                        if (filterStatus === 'pendente') return !statusEntregas[codigo];
+                        if (filterStatus === 'entregue') return statusEntregas[codigo];
+                        return true;
+                    })
+                );
+            }
+
+            return filtered;
+        }
+
+        function aplicarFiltros() {
+            renderTable(getFilteredData());
+        }
+
+        function limparFiltros() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterType').value = 'todos';
+            document.getElementById('filterStatus').value = 'todos';
+            renderTable();
+        }
+
+        function imprimirControle() {
+            window.print();
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', aplicarFiltros);
+        document.getElementById('filterType').addEventListener('change', aplicarFiltros);
+        document.getElementById('filterStatus').addEventListener('change', aplicarFiltros);
+
+        // Inicialização
+        carregarStatus();
+        renderTable();
+
+        // Parar scanner ao sair da página
+        window.addEventListener('beforeunload', () => {
+            if (scannerAtivo) {
+                pararScanner();
+            }
+        });
+    </script>
+
+    <script>
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/cahome-validador-2026/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado:', registration.scope);
+                        
+                        // Verificar atualizações
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // Nova versão disponível
+                                    if (confirm('Nova versão disponível! Deseja atualizar?')) {
+                                        newWorker.postMessage({ action: 'skipWaiting' });
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
+                    })
+                    .catch(error => {
+                        console.log('Erro ao registrar Service Worker:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
